@@ -1,0 +1,14 @@
+{
+  "name": "misconception-atlas",
+  "version": "1.0.0",
+  "description": "A public map of the wrong ideas students hold, with an engine that finds the idea behind a wrong answer.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "bench": "node tools/bench/mae.mjs",
+    "ask": "node tools/ask.mjs",
+    "serve": "python3 -m http.server 8080"
+  }
+}
