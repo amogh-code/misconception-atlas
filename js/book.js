@@ -75,7 +75,7 @@ export class Book {
     const end = e => { if (!from) return; const far = Math.hypot(e.clientX - from[0], e.clientY - from[1]); from = null; if (e.type === 'pointercancel') { b.style.transform = ''; return; } if (far > 14) { b.dataset.thrown = '1'; setTimeout(() => delete b.dataset.thrown, 60); const m = this.map.root.getBoundingClientRect(), over = e.clientX > m.left && e.clientX < m.right && e.clientY > m.top && e.clientY < m.bottom; if (over || Math.hypot(...v) > 0.45) go('throw'); else { const s = b.style.transform.match(/-?[\d.]+/g).map(Number); spring({ from: 1, to: 0, onUpdate: k => { b.style.transform = `translate(${s[0] * k}px,${s[1] * k}px)`; } }); } } };
     b.addEventListener('pointerup', end); b.addEventListener('pointercancel', end); b.addEventListener('click', () => { if (!b.dataset.thrown) go('press'); });
   }
-  head(text) { const n = text.length; this.say.className = n > 22 ? 'l' : n > 15 ? 'm' : ''; this.say.textContent = text; void this.say.offsetWidth; this.say.classList.add('new'); }
+  head(text) { if (innerWidth < 900 && scrollY > 30 && document.documentElement.dataset.ready) scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' }); const n = text.length; this.say.className = n > 22 ? 'l' : n > 15 ? 'm' : ''; this.say.textContent = text; void this.say.offsetWidth; this.say.classList.add('new'); }
   put(...kids) { this.page.replaceChildren(...kids.filter(Boolean)); }
 
   askSum(p, head = 'Get this wrong.') {
