@@ -4,48 +4,106 @@
   "what": [
     "Get a sum wrong and watch where your answer lands on a map of wrong ideas.",
     "It names the idea behind the mistake, then writes down your next wrong answer before you give it.",
-    "Pull the cord and the map changes to science: guess what happens, then watch your world and the real one run side by side."
+    "Pull the cord and the map changes to science: guess what happens, then watch your world and the real one run side by side.",
+    "Every wrong idea you find gets a flag, and you can keep the map as a picture."
   ],
   "use": [
     "Throw one of the wrong answers at the map, or type a sum of your own.",
     "Press Read my mind and try to beat the sealed envelope.",
     "Pull the cord for the science map.",
-    "Scroll down to see one wrong idea cause six different mistakes.",
-    "Sort thirty papers from a made-up class by idea, or paste answers from a real one."
+    "Press Keep my map to save a picture of every flag you planted.",
+    "Scroll down to see one wrong idea cause many different mistakes, or sort thirty papers from a made-up class."
   ],
   "built": [
     "The engine works through your sum as many different students would: one adds the bottoms, one never pays back what they borrow, 142 wrong ideas in all, alone and in pairs. The students who end up at your answer are the suspects.",
     "It does whole numbers, fractions, decimals, minus signs, percentages, powers, algebra, shapes, chance and calculus, with exact arithmetic.",
     "Given 67 wrong answers from a published benchmark, it named the same idea as the authors on 35 at the first try, and on 51 after it was taught the gaps that test showed up.",
     "The land is made from 8,117 wrong ideas published by Eedi. Similar ideas sit close together, and crowded places rise into hills. Rain was then run over it to cut the rivers.",
+    "The land is worked out once and then only looked up, which made each frame about four times quicker to draw, measured without a graphics card. If a device still falls behind, the ground is painted coarser while it moves and sharp again when it stops.",
     "No language model and no server. What you type stays in your browser."
   ],
   "stack": [
-    { "name": "JavaScript", "why": "The engine, the map and the page are plain modules with no libraries, so the same engine runs in the page and in the tests." },
-    { "name": "WebGL 2", "why": "Draws the land, its shading and its contour lines at any zoom. Without it, an ordinary canvas draws a simpler map." },
-    { "name": "Canvas and SVG", "why": "The twelve science worlds and the pictures that prove a wrong answer wrong." },
-    { "name": "Node", "why": "Builds the land once from the raw list and runs the tests." }
+    {
+      "name": "JavaScript",
+      "why": "The engine, the map and the page are plain modules with no libraries, so the same engine runs in the page and in the tests."
+    },
+    {
+      "name": "WebGL 2",
+      "why": "Draws the land, its shading and its contour lines at any zoom. Without it, an ordinary canvas draws a simpler map."
+    },
+    {
+      "name": "Canvas and SVG",
+      "why": "The twelve science worlds and the pictures that prove a wrong answer wrong."
+    },
+    {
+      "name": "Node",
+      "why": "Builds the land once from the raw list and runs the tests."
+    }
   ],
   "research": [
-    { "text": "The 8,117 wrong ideas on the maths map, CC BY 4.0. Eedi did not make or endorse this.", "source": "Eedi Misconceptions Graph v1.0", "url": "https://huggingface.co/datasets/Eedi/Eedi-Misconceptions-Graph" },
-    { "text": "The 67 wrong answers used as the outside test.", "source": "Otero, Druga and Lan, A Benchmark for Math Misconceptions", "url": "https://huggingface.co/datasets/nanote/algebra_misconceptions" },
-    { "text": "The idea of modelling a mistake as a wrong procedure carried out correctly.", "source": "Brown and Burton 1978", "url": "https://doi.org/10.1207/s15516709cog0202_4" },
-    { "text": "Watching a science demonstration barely helped students. Predicting it first did, so this makes you guess first.", "source": "Crouch and others 2004", "url": "https://core.ac.uk/download/76218714.pdf" },
-    { "text": "Texts that name the wrong idea and answer it teach more than texts that only explain, over 44 comparisons.", "source": "Schroeder and Kucera 2022", "url": "https://link.springer.com/article/10.1007/s10648-021-09656-z" },
-    { "text": "How children read decimals, from over 3,000 students.", "source": "Steinle and Stacey 2004", "url": "https://merga.net.au/wp-content/uploads/DOCS/common/Uploaded%20files/Annual%20Conference%20Proceedings/2004%20Annual%20Conference%20Proceedings/RP652004%20Steinle%20Stacey.pdf" }
+    {
+      "text": "The 8,117 wrong ideas on the maths map, CC BY 4.0. Eedi did not make or endorse this.",
+      "source": "Eedi Misconceptions Graph v1.0",
+      "url": "https://huggingface.co/datasets/Eedi/Eedi-Misconceptions-Graph"
+    },
+    {
+      "text": "The 67 wrong answers used as the outside test.",
+      "source": "Otero, Druga and Lan, A Benchmark for Math Misconceptions",
+      "url": "https://huggingface.co/datasets/nanote/algebra_misconceptions"
+    },
+    {
+      "text": "The idea of modelling a mistake as a wrong procedure carried out correctly.",
+      "source": "Brown and Burton 1978",
+      "url": "https://doi.org/10.1207/s15516709cog0202_4"
+    },
+    {
+      "text": "Watching a science demonstration barely helped students. Predicting it first did, so this makes you guess first.",
+      "source": "Crouch and others 2004",
+      "url": "https://core.ac.uk/download/76218714.pdf"
+    },
+    {
+      "text": "Texts that name the wrong idea and answer it teach more than texts that only explain, over 44 comparisons.",
+      "source": "Schroeder and Kucera 2022",
+      "url": "https://link.springer.com/article/10.1007/s10648-021-09656-z"
+    },
+    {
+      "text": "How children read decimals, from over 3,000 students.",
+      "source": "Steinle and Stacey 2004",
+      "url": "https://merga.net.au/wp-content/uploads/DOCS/common/Uploaded%20files/Annual%20Conference%20Proceedings/2004%20Annual%20Conference%20Proceedings/RP652004%20Steinle%20Stacey.pdf"
+    }
   ],
   "limits": [
     "It knows 142 wrong ideas. The other names on the maths map are there to read, not to diagnose.",
     "One wrong answer can come from two ideas. It shows the likelier one, and how likely each idea is before you answer is a judgement, not a measurement.",
     "The 51 out of 67 was scored after learning from that same test, so expect less on new questions. The first try, 35, is the fairer number.",
     "The 75 science ideas were chosen and written by hand.",
-    "The class of thirty papers is made up. The page has not been tried with real students."
+    "The class of thirty papers is made up. The page has not been tried with real students, and nobody has tested whether it helps anyone learn."
   ],
   "pictures": [
-    { "src": "https://amogh-code.github.io/misconception-atlas/pictures/wall.jpg", "text": "Get this wrong" },
-    { "src": "https://amogh-code.github.io/misconception-atlas/pictures/found.jpg", "text": "Where your answer landed" },
-    { "src": "https://amogh-code.github.io/misconception-atlas/pictures/worlds.jpg", "text": "Your world, the real world" },
-    { "src": "https://amogh-code.github.io/misconception-atlas/pictures/lines.jpg", "text": "One idea, many wrong answers" },
-    { "src": "https://amogh-code.github.io/misconception-atlas/pictures/papers.jpg", "text": "Thirty papers, three ideas" }
-  ]
+    {
+      "src": "https://amogh-code.github.io/misconception-atlas/pictures/wall.jpg",
+      "text": "Get this wrong"
+    },
+    {
+      "src": "https://amogh-code.github.io/misconception-atlas/pictures/found.jpg",
+      "text": "Where your answer landed"
+    },
+    {
+      "src": "https://amogh-code.github.io/misconception-atlas/pictures/worlds.jpg",
+      "text": "Your world, the real world"
+    },
+    {
+      "src": "https://amogh-code.github.io/misconception-atlas/pictures/lines.jpg",
+      "text": "One idea, many wrong answers"
+    },
+    {
+      "src": "https://amogh-code.github.io/misconception-atlas/pictures/papers.jpg",
+      "text": "Thirty papers, three ideas"
+    },
+    {
+      "src": "https://amogh-code.github.io/misconception-atlas/pictures/kept.jpg",
+      "text": "Your own map to keep"
+    }
+  ],
+  "play": "play.html"
 }

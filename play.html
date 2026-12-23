@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Misconception Atlas: the map</title>
+<meta name="description" content="A public map of the wrong ideas students hold. Throw in a wrong answer and watch where it lands.">
+<meta name="theme-color" content="#c6d2bf">
+<meta property="og:title" content="Misconception Atlas">
+<meta property="og:description" content="Throw in a wrong answer and watch where it lands.">
+<meta property="og:image" content="https://amogh-code.github.io/misconception-atlas/img/card.jpg">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/khand-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/kalam-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/atlas.css">
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<main>
+  <section class="room" id="room" aria-label="The map">
+    <div class="desk">
+      <h1 id="say" aria-live="polite">Get this wrong.</h1>
+      <article class="book" data-solid>
+        <nav class="tabs" id="tabs" aria-label="Subjects"></nav>
+        <div class="page" id="page"></div>
+      </article>
+    </div>
+    <div class="hang" id="map" data-sheet="maths">
+      <div class="roll" style="--drop:.02">
+        <div class="rod top" data-solid></div>
+        <div class="cloth"><div class="inner"><canvas class="ground" aria-hidden="true"></canvas><canvas class="names" tabindex="0" role="application" aria-label="Map of wrong ideas. Arrow keys step from idea to idea, Enter opens one, plus and minus zoom."></canvas></div></div>
+        <div class="rod low" data-solid></div>
+        <button class="cord" id="cord" aria-label="Pull down the science map"><span class="string"></span><span class="ring"></span><b>Science</b></button>
+      </div>
+      <div class="plate" id="plate" hidden></div>
+      <div class="tip" id="tip" role="status" hidden></div>
+      <div class="notice" id="notice" role="status"><p>The map is on its way.</p><button class="go" id="again" data-touch hidden>Try again</button></div>
+      <button class="kept" id="kept" data-touch hidden><svg viewBox="0 0 20 22" aria-hidden="true"><path d="M4 21V2" /><path class="f" d="M4 2q6-3 14 2-6 4-14 6z"/></svg><b id="count">1</b><span>Keep my map</span></button>
+      <div class="zoom"><button data-touch id="in" aria-label="Zoom in">+</button><button data-touch id="out" aria-label="Zoom out">−</button><button data-touch id="full" aria-label="Open the map full screen"><svg viewBox="0 0 20 20"><path d="M3 8V3h5M12 3h5v5M17 12v5h-5M8 17H3v-5"/></svg></button></div>
+    </div>
+    <p class="keys" aria-hidden="true"><span id="kthrow"><kbd>1</kbd>–<kbd>4</kbd> throw</span><span id="kgo"><kbd>Enter</kbd> next</span><span><kbd>S</kbd> <i id="kother">science</i></span><span><kbd>F</kbd> full map</span></p>
+  </section>
+
+  <section class="lines" id="lines" aria-label="One idea, many wrong answers">
+    <h2>One idea.<br>Many wrong answers.</h2>
+    <div class="network" id="network"></div>
+  </section>
+
+  <section class="pile" id="pile" aria-label="Thirty papers">
+    <h2 id="pilehead">Thirty papers.</h2>
+    <div class="pilebar"><div id="sums" class="sums"></div><button class="go" id="sort" data-touch>Sort them</button></div>
+    <div class="floor" id="floor"></div>
+    <details class="own"><summary>Use my own class</summary><form id="mine"><label>The question<input id="mq" value="0.3 × 0.2" autocomplete="off" spellcheck="false"></label><label>Their answers<textarea id="ma" rows="2" spellcheck="false">0.6, 0.06, 0.6, 0.5, 0.6, 0.06, 6, 0.6</textarea></label><button class="go" data-touch>Sort them</button><p class="err" id="merr" role="alert"></p></form></details>
+  </section>
+
+  <now-you-know>
+    <p>A wrong answer is often a right answer to a different question.</p>
+    <p>Teaching alone often misses it: 65 in 100 students thought motion needs a push. After a university course, 44 still did.</p>
+    <p>Ask a friend for half plus a third. Then say what they got wrong before they show you.</p>
+  </now-you-know>
+
+  <nav class="after"><a href="how.html">How it works, and what it can’t tell you</a><a href="./">Start page</a></nav>
+  <dialog id="keep" aria-label="My map of wrong ideas"><img id="poster" alt="My map of wrong ideas"><div class="keepbar"><a class="go" id="save" data-touch download="my-map-of-wrong-ideas.jpg">Save the picture</a><button class="go" id="share" data-touch hidden>Share</button><button class="go quiet" id="clear">Pull out my flags</button><button class="shut" id="shut" aria-label="Close"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16"/></svg></button></div></dialog>
+  <noscript><p class="nojs">The map needs JavaScript to work.</p></noscript>
+</main>
+<script>/* if the code itself never arrives, say so instead of waiting for ever */setTimeout(function(){if(document.documentElement.dataset.ready||document.documentElement.dataset.began)return;var n=document.getElementById("notice"),b=document.getElementById("again");n.querySelector("p").textContent="This page didn’t load properly.";b.hidden=false;b.onclick=function(){location.reload()}},9000)</script>
+<script src="https://amogh-code.github.io/signature.js" defer></script>
+</body>
+</html>

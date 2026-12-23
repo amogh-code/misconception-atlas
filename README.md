@@ -4,7 +4,9 @@
 
 ![The map on the wall](pictures/found.jpg)
 
-A public map of the wrong ideas students hold. Throw in a wrong answer: it names the idea behind it, shows why the numbers object, and seals its guess at your next mistake in an envelope before you make it. Pull the cord and the map changes to science.
+A public map of the wrong ideas students hold. Throw in a wrong answer: it names the idea behind it, shows why the numbers object, and seals its guess at your next mistake in an envelope before you make it. Pull the cord and the map changes to science. Every idea you find gets a flag, and you can keep the map as a picture.
+
+[Start page](https://amogh-code.github.io/misconception-atlas/) · [Straight to the map](https://amogh-code.github.io/misconception-atlas/play.html) · [How it works, and what it can't tell you](https://amogh-code.github.io/misconception-atlas/how.html)
 
 Built by Amogh Sai Krishnan. [All my cool projects](https://amogh-code.github.io/)
 
@@ -54,7 +56,9 @@ The science sheet is 75 ideas written by hand in `data/science.mjs`, each with i
 npm run serve
 ```
 
-Then open http://localhost:8080. There is nothing to build.
+Then open http://localhost:8080. There is nothing to build. `index.html` is the start page, `play.html` the map, `how.html` the method and its limits.
+
+On a laptop: number keys throw, Enter goes on, S swaps the map, F fills the screen, M keeps your map, and arrow keys step between ideas once the map has focus.
 
 ## Licences
 

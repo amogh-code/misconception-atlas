@@ -11,14 +11,14 @@ export class Stage {
   next() { this.ask(order[this.turn++ % order.length]); }
   ask(id) {
     this.stop(); const t = toys[id]; this.book.head('Guess this one.'); this.map.route = null; const chips = el('div', { class: 'chips' });
-    t.say.forEach((s, i) => { const b = el('button', { class: 'chip words', 'data-touch': '' }, s); this.book.grab(b, () => this.show(id, i, b, s)); chips.append(el('span', {}, b)); });
+    t.say.forEach((s, i) => { const b = el('button', { class: 'chip words', 'data-touch': '' }, s); this.book.grab(b, () => this.show(id, i, b, s)); chips.append(el('span', {}, b, el('kbd', { 'aria-hidden': 'true' }, String(i + 1)))); });
     const still = this.pane('', 'still', t, true); still.c.style.filter = 'none'; this.book.put(el('div', { class: 'sum long' }, t.ask), el('div', { class: 'stage' }, still), chips); this.run(t, [[still.c, true]], 0.12);
   }
   pane(name, cls, t, bare) { const c = el('canvas', { width: 800, height: 340 }), d = el('div', { class: `pane ${cls}` }, c, bare ? null : el('b', {}, name)); d.c = c; c.setAttribute('role', 'img'); c.setAttribute('aria-label', name || t.ask); return d; }
-  run(t, list, hold) { this.stop(); const t0 = performance.now(), step = now => { const s = hold !== undefined ? t.secs * hold : calm.matches ? t.secs * 0.8 : ((now - t0) / 1000) % (t.secs + 0.9); for (const [c, real] of list) { const x = c.getContext('2d'); x.setTransform(c.width / 400, 0, 0, c.height / 170, 0, 0); x.globalAlpha = 1; t.draw(x, 400, 170, Math.min(s, t.secs - 0.01), real); } if (hold === undefined && !calm.matches && list[0][0].isConnected) this.loop = requestAnimationFrame(step); }; document.fonts?.load('700 16px Khand').then(() => step(performance.now())); step(t0); }
+  run(t, list, hold) { this.stop(); this.again = hold === undefined ? () => this.run(t, list) : null; const t0 = performance.now(), step = now => { const s = hold !== undefined ? t.secs * hold : calm.matches ? t.secs * 0.8 : ((now - t0) / 1000) % (t.secs + 0.9); for (const [c, real] of list) { const x = c.getContext('2d'); x.setTransform(c.width / 400, 0, 0, c.height / 170, 0, 0); x.globalAlpha = 1; t.draw(x, 400, 170, Math.min(s, t.secs - 0.01), real); } if (hold === undefined && !calm.matches && list[0][0].isConnected && !this.away) this.loop = requestAnimationFrame(step); }; document.fonts?.load('700 16px Khand').then(() => step(performance.now())); step(t0); }
   async show(id, pick, from, text) {
     if (this.busy) return; this.busy = true; try {
-      const t = toys[id], place = this.map.science.at[home[id]], right = pick === t.truth; await this.shoot(from, text, place.name, right ? 'right' : ''); this.book.head(right ? 'You got it.' : `${place.name}.`);
+      const t = toys[id], place = this.map.science.at[home[id]], right = pick === t.truth; this.onguess?.(place.name, right); await this.shoot(from, text, place.name, right ? 'right' : ''); this.book.head(right ? 'You got it.' : `${place.name}.`);
       const a = this.pane(right ? 'In most heads' : 'In your head', 'you', t), b = this.pane('Out here', 'real', t);
       this.book.put(el('div', { class: 'stage' }, a, b), el('p', { class: 'fact' }, place.truth), ...this.evidence(place), this.book.acts(el('button', { class: 'go', 'data-touch': '', onclick: () => this.next() }, 'Another world'))); this.run(t, [[a.c, false], [b.c, true]]);
     } finally { this.busy = false; }

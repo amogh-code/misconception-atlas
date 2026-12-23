@@ -66,17 +66,17 @@ export class Book {
     if (must && !list.some(x => same(x.answer, must))) list[list.length - 1] = { answer: must }; return shuffle(list, ask(p).length + show(f.right).length);
   }
   chips(p, onpick, must) {
-    const box = el('div', { class: 'chips' }); for (const c of this.options(p, must)) { const text = speak(c.answer), b = el('button', { class: `chip${text || show(c.answer).length > 9 ? ' words' : ''}`, 'data-touch': '', html: answerHTML(c.answer), 'aria-label': `Answer ${text || plain(show(c.answer))}` }); this.grab(b, how => onpick(c.answer, b, how)); box.append(el('span', {}, b)); } return box;
+    const box = el('div', { class: 'chips' }); for (const c of this.options(p, must)) { const text = speak(c.answer), b = el('button', { class: `chip${text || show(c.answer).length > 9 ? ' words' : ''}`, 'data-touch': '', html: answerHTML(c.answer), 'aria-label': `Answer ${text || plain(show(c.answer))}` }); this.grab(b, how => onpick(c.answer, b, how)); box.append(el('span', {}, b, el('kbd', { 'aria-hidden': 'true' }, String(box.children.length + 1)))); } return box;
   }
   // press it, or pick it up and throw it
   grab(b, go) {
     let from = null, last, v = [0, 0]; b.addEventListener('pointerdown', e => { from = last = [e.clientX, e.clientY, e.timeStamp]; v = [0, 0]; b.setPointerCapture(e.pointerId); });
     b.addEventListener('pointermove', e => { if (!from) return; const d = Math.max(1, e.timeStamp - last[2]); v = [0.6 * (e.clientX - last[0]) / d + 0.4 * v[0], 0.6 * (e.clientY - last[1]) / d + 0.4 * v[1]]; last = [e.clientX, e.clientY, e.timeStamp]; b.style.transform = `translate(${e.clientX - from[0]}px,${e.clientY - from[1]}px) rotate(${Math.max(-14, Math.min(14, v[0] * 9))}deg)`; b.style.position = 'relative'; b.style.zIndex = 9; });
     const end = e => { if (!from) return; const far = Math.hypot(e.clientX - from[0], e.clientY - from[1]); from = null; if (e.type === 'pointercancel') { b.style.transform = ''; return; } if (far > 14) { b.dataset.thrown = '1'; setTimeout(() => delete b.dataset.thrown, 60); const m = this.map.root.getBoundingClientRect(), over = e.clientX > m.left && e.clientX < m.right && e.clientY > m.top && e.clientY < m.bottom; if (over || Math.hypot(...v) > 0.45) go('throw'); else { const s = b.style.transform.match(/-?[\d.]+/g).map(Number); spring({ from: 1, to: 0, onUpdate: k => { b.style.transform = `translate(${s[0] * k}px,${s[1] * k}px)`; } }); } } };
-    b.addEventListener('pointerup', end); b.addEventListener('pointercancel', end); b.addEventListener('click', () => { if (!b.dataset.thrown) go('press'); });
+    b.addEventListener('contextmenu', e => e.preventDefault()); b.addEventListener('pointerup', end); b.addEventListener('pointercancel', end); b.addEventListener('click', () => { if (!b.dataset.thrown) go('press'); });
   }
   head(text) { if (innerWidth < 900 && scrollY > 30 && document.documentElement.dataset.ready) scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' }); const n = text.length; this.say.className = n > 22 ? 'l' : n > 15 ? 'm' : ''; this.say.textContent = text; void this.say.offsetWidth; this.say.classList.add('new'); }
-  put(...kids) { this.page.replaceChildren(...kids.filter(Boolean)); }
+  put(...kids) { this.onput?.(); this.page.replaceChildren(...kids.filter(Boolean)); }
 
   askSum(p, head = 'Get this wrong.') {
     this.p = p; this.head(head); this.map.route = null;
@@ -87,7 +87,7 @@ export class Book {
     this.put(el('div', { class: `sum${wordy(p) ? ' long' : ''}`, html: sumHTML(p) }), chips, own, err);
   }
   typed(text, from, err) {
-    err.textContent = ''; let r; try { r = read(text); } catch (e) { err.textContent = /straight-line|exactly|never ends|number/.test(e.message) ? e.message : 'I cannot read that one. Try 0.3 × 0.2 = 0.6'; return; }
+    err.textContent = ''; if (!text.trim()) { err.textContent = 'Write a sum and a wrong answer, like 0.3 × 0.2 = 0.6'; return; } let r; try { r = read(text); } catch (e) { err.textContent = /straight-line|exactly|never ends|number/.test(e.message) ? e.message : 'I cannot read that one. Try 0.3 × 0.2 = 0.6'; return; }
     try { if (!r.answer) { this.askSum(r.problem); return; } this.loose = true; this.answer(r.problem, r.answer, from); } catch (e) { err.textContent = 'I cannot work that one out.'; }
   }
   async answer(p, a, from) {
@@ -96,7 +96,7 @@ export class Book {
       const d = diagnose(p, a); history.replaceState(null, '', `#${encodeURIComponent(`${ask(p)} = ${show(a)}`)}`.slice(0, 200));
       if (d.isRight) { await this.shoot(from, answerHTML(a), null, 'bounce'); this.head('That is right. Now get it wrong.'); return; }
       const top = d.ideas[0], known = d.best.exact && top?.rule; this.asked = [p];
-      await this.map.pull('maths');
+      await this.map.pull('maths').catch(() => {});
       if (!known) { const slip = d.best.slip; await this.shoot(from, answerHTML(a), slip ? { x: 655, y: 445 } : { x: 560, y: 60 }, 'splash'); this.head(slip ? 'Only a slip.' : 'Uncharted.'); const c = reality(p, a); this.put(el('div', { class: `sum tiny${wordy(p) ? ' long' : ''}`, html: sumHTML(p, a) }), el('p', { class: 'idea' }, slip ? `The idea was fine. The pen ${slip.how}.` : 'No wrong idea I know leads there.'), c && this.check(c), this.acts(el('button', { class: 'go', 'data-touch': '', onclick: () => this.askSum(this.sumFor(this.subject)) }, 'Another sum'))); return; }
       await this.shoot(from, answerHTML(a), top.id); this.found(p, a, d, top);
     } finally { this.busy = false; }

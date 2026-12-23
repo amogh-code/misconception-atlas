@@ -3,7 +3,7 @@ const VERT = `#version 300 es
 in vec2 p; void main(){ gl_Position = vec4(p,0.,1.); }`;
 const FRAG = `#version 300 es
 precision highp float; precision highp sampler2D;
-uniform sampler2D land; uniform vec2 size, view; uniform vec3 cam; uniform float sea, dpr, science; out vec4 o;
+uniform sampler2D land, soft; uniform vec2 size, view; uniform vec3 cam; uniform float sea, dpr, science, near; out vec4 o;
 float H(ivec2 c){ return texelFetch(land, clamp(c, ivec2(0), ivec2(size)-1), 0).r; }
 // cubic B-spline: smooth height and slope together
 vec3 hill(vec2 p){
@@ -15,7 +15,7 @@ float h21(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fra
 float vn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y); }
 void main(){
   vec2 px = vec2(gl_FragCoord.x, view.y-gl_FragCoord.y), m = cam.xy + (px - view*.5)/cam.z;
-  vec3 h = hill(m); float px1 = 1./cam.z, z = (h.x-sea)/(1.-sea);
+  vec3 h; if(near>.5) h = hill(m); else h = texture(soft, m/size).xyz; float px1 = 1./cam.z, z = (h.x-sea)/(1.-sea);
   z += (vn(m*.9)-.5)*.006*step(0.,z); vec2 slope = h.yz;
   // tints: the greens, yellows and browns of a classroom relief map
   vec3 low=vec3(.545,.725,.478), mid=vec3(.914,.855,.545), up=vec3(.886,.678,.376), high=vec3(.694,.400,.231), top=vec3(.47,.24,.16);
@@ -53,15 +53,24 @@ export async function loadLand(url, w, h) {
   return out;
 }
 
+// Height and slope worked out once per point, so a frame needs one lookup instead of sixteen. Close up, the full sum comes back.
+function soften(gl, H, w, h) {
+  const a = new Float32Array(w * h), b = new Float32Array(w * h), out = new Float32Array(w * h * 4);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x, l = H[i - (x > 0)], r = H[i + (x < w - 1)]; a[i] = (l + 4 * H[i] + r) / 6; b[i] = (r - l) / 2; }
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x, u = i - (y > 0 ? w : 0), d = i + (y < h - 1 ? w : 0), k = i * 4; out[k] = (a[u] + 4 * a[i] + a[d]) / 6; out[k + 1] = (b[u] + 4 * b[i] + b[d]) / 6; out[k + 2] = (a[d] - a[u]) / 2; out[k + 3] = 1; }
+  const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, w, h, 0, gl.RGBA, gl.FLOAT, out);
+  for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.LINEAR); for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE); return t;
+}
+
 export function painter(canvas) {
   const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, preserveDrawingBuffer: false, powerPreference: 'low-power' }); if (!gl) return sketch(canvas);
   const make = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); return x; };
   const pr = gl.createProgram(); gl.attachShader(pr, make(gl.VERTEX_SHADER, VERT)); gl.attachShader(pr, make(gl.FRAGMENT_SHADER, FRAG)); gl.linkProgram(pr); gl.useProgram(pr);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.bindAttribLocation(pr, 0, 'p'); gl.vertexAttribPointer(gl.getAttribLocation(pr, 'p'), 2, gl.FLOAT, false, 0, 0);
-  const u = n => gl.getUniformLocation(pr, n), U = { size: u('size'), view: u('view'), cam: u('cam'), sea: u('sea'), dpr: u('dpr'), science: u('science') }, tex = new Map(); let now = null;
+  const u = n => gl.getUniformLocation(pr, n), U = { size: u('size'), view: u('view'), cam: u('cam'), sea: u('sea'), dpr: u('dpr'), science: u('science'), near: u('near') }, tex = new Map(); let now = null; gl.uniform1i(u('soft'), 1);
   return {
-    add(name, data, w, h, sea) { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R32F, w, h, 0, gl.RED, gl.FLOAT, data); for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.NEAREST); for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE); tex.set(name, { t, w, h, sea: sea / 4095 }); now = null; },
-    draw(name, x, y, scale, dpr) { const s = tex.get(name); if (!s) return; gl.viewport(0, 0, canvas.width, canvas.height); if (now !== name) { gl.bindTexture(gl.TEXTURE_2D, s.t); now = name; } gl.uniform2f(U.size, s.w, s.h); gl.uniform2f(U.view, canvas.width, canvas.height); gl.uniform3f(U.cam, x, y, scale * dpr); gl.uniform1f(U.sea, s.sea); gl.uniform1f(U.dpr, dpr); gl.uniform1f(U.science, name === 'science' ? 1 : 0); gl.drawArrays(gl.TRIANGLES, 0, 3); },
+    add(name, data, w, h, sea) { const s = soften(gl, data, w, h), t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R32F, w, h, 0, gl.RED, gl.FLOAT, data); for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.NEAREST); for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE); tex.set(name, { t, s, w, h, sea: sea / 4095 }); now = null; },
+    draw(name, x, y, scale, dpr) { const s = tex.get(name); if (!s) return; gl.viewport(0, 0, canvas.width, canvas.height); if (now !== name) { gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, s.s); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, s.t); now = name; } gl.uniform2f(U.size, s.w, s.h); gl.uniform2f(U.view, canvas.width, canvas.height); gl.uniform3f(U.cam, x, y, scale * dpr); gl.uniform1f(U.sea, s.sea); gl.uniform1f(U.dpr, dpr); gl.uniform1f(U.near, scale > 6 ? 1 : 0); gl.uniform1f(U.science, name === 'science' ? 1 : 0); gl.drawArrays(gl.TRIANGLES, 0, 3); },
   };
 }
 

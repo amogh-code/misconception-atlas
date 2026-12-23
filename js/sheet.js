@@ -6,18 +6,18 @@ import { loadLand, painter, sketch } from './land.js';
 const INK = '#17263a', RED = '#c8102e';
 export class WallMap extends EventTarget {
   constructor(root) {
-    super(); this.root = root; this.sheets = {}; this.now = 'maths'; this.flags = new Map(); this.route = null; this.here = null; this.drop = 0; this.open = false;
+    super(); this.root = root; this.sheets = {}; this.now = 'maths'; this.flags = new Map(); this.route = null; this.here = null; this.drop = 0; this.open = false; this.grain = 1; this.cursor = null;
     this.roll = $('.roll', root); this.inner = $('.inner', root); this.gl = $('.ground', root); this.top = $('.names', root); this.c = this.top.getContext('2d');
     try { this.paint = painter(this.gl); } catch { this.redraw(); }
     this.gl.addEventListener('webglcontextlost', e => { e.preventDefault(); this.redraw(); });
     this.cam = { x: 640, y: 400, z: 1 }; this.size(); new ResizeObserver(() => this.size()).observe(this.inner);
     this.hands(); document.fonts?.ready.then(() => this.ask());
-    this.gl.addEventListener('webglcontextlost', e => { e.preventDefault(); this.root.classList.add('flat'); });
   }
+  // resolves to the sheet, or throws; a failed load can be asked for again
   async load(name) {
     if (this.sheets[name]) return this.sheets[name];
-    const job = (async () => { const d = await (await fetch(`data/${name}.json`)).json(); const land = [await loadLand(`data/${name}.land`, d.w, d.h), d.w, d.h, d.sea]; (this.lands ||= {})[name] = land; this.paint.add(name, ...land); d.at = {}; for (const p of d.pins || d.places) d.at[p.id || p.name] = p; this[name] = d; return d; })();
-    this.sheets[name] = job; await job; this.ask(); return job;
+    const job = (async () => { const res = await fetch(`data/${name}.json`); if (!res.ok) throw new Error('map sheet missing'); const d = await res.json(); const land = [await loadLand(`data/${name}.land`, d.w, d.h), d.w, d.h, d.sea]; (this.lands ||= {})[name] = land; this.paint.add(name, ...land); d.at = {}; for (const p of d.pins || d.places) d.at[p.id || p.name] = p; for (const id of this.saved?.[name] || []) if (d.at[id]) this.flags.set(`${name}/${id}`, 1); this[name] = d; return d; })();
+    this.sheets[name] = job; try { await job; } catch (e) { delete this.sheets[name]; throw e; } this.ask(); return job;
   }
   // the graphics card gave up: carry on with an ordinary canvas
   redraw() { const old = this.gl; this.gl = old.cloneNode(); old.replaceWith(this.gl); this.paint = sketch(this.gl); for (const n of Object.keys(this.lands ||= {})) this.paint.add(n, ...this.lands[n]); if (this.W) this.ask(); }
@@ -31,14 +31,19 @@ export class WallMap extends EventTarget {
   keep(c) { const lo = this.open ? this.least : this.fit * (this.W < 560 ? 0.86 : 1), z = Math.max(Math.min(lo, this.homeZ || lo), Math.min(26, c.z)), hx = this.W / 2 / z, hy = this.H / 2 / z, pad = 10; const cl = (v, h, s) => (h * 2 >= s + 2 * pad ? s / 2 : Math.max(h - pad, Math.min(s - h + pad, v))); return { x: cl(c.x, hx, 1280), y: cl(c.y, hy, 800), z }; }
   px(p) { return [(p.x - this.cam.x) * this.cam.z + this.W / 2, (p.y - this.cam.y) * this.cam.z + this.H / 2]; }
   where(p) { const [x, y] = this.px(p), r = this.inner.getBoundingClientRect(); return [r.left + x * (r.width / this.W), r.top + y * (r.height / this.H)]; }
-  ask() { if (!this.pending) this.pending = requestAnimationFrame(() => { this.pending = 0; this.draw(); }); }
+  ask() { if (!this.pending) this.pending = requestAnimationFrame(now => { this.pending = 0; this.pace(now); this.draw(); }); }
+  // Keep every device smooth: if frames run late while the map moves, the ground is painted coarser, then sharp again at rest.
+  pace(now) {
+    const gap = now - (this.lastFrame || 0); this.lastFrame = now; if (gap < 90) { this.late = 0.8 * (this.late || 16) + 0.2 * gap; if (this.late > 21 && this.grain > 0.35) { this.grain *= 0.8; this.late = 16; this.cap = this.eased ? this.grain : 1; this.easy = 0; } else if (this.late < 17.6 && this.grain < (this.cap ?? 1) && ++this.easy > 90) { this.grain = Math.min(1, this.grain * 1.25); this.easy = 0; this.eased = true; } } else this.late = 16;
+    clearTimeout(this.rest); if (this.grain < 1) this.rest = setTimeout(() => { const g = this.grain; this.grain = 1; this.lastFrame = 0; this.draw(); this.grain = g; }, 170);
+  }
   fly(to, ms = 1100) {
     cancelAnimationFrame(this.flight); const a = { ...this.cam }, b = this.keep(to); if (calm.matches) { this.cam = b; this.ask(); return Promise.resolve(); }
     const d = Math.hypot(b.x - a.x, b.y - a.y), dip = Math.min(a.z, b.z) * Math.max(0.55, 1 - d * a.z / 2600);
     return new Promise(done => { const t0 = performance.now(), step = now => { const t = Math.min(1, (now - t0) / ms), k = ease(t), z = Math.exp(Math.log(a.z) * (1 - k) + Math.log(b.z) * k), sag = 1 - (1 - dip / Math.min(a.z, b.z)) * Math.sin(Math.PI * t) * (d > 40 ? 1 : 0); const w = a.z === b.z ? k : (z - a.z) / (b.z - a.z), mix = Math.abs(b.z / a.z - 1) < 0.05 ? k : (w * b.z) / z; const lo = this.homeZ; this.homeZ = 0.1; this.cam = this.keep({ x: a.x + (b.x - a.x) * mix, y: a.y + (b.y - a.y) * mix, z: z * sag }); this.homeZ = lo; this.ask(); if (t < 1) this.flight = requestAnimationFrame(step); else done(); }; this.flight = requestAnimationFrame(step); });
   }
-  goto(id, z) { const p = this[this.now]?.at[id]; if (!p) return Promise.resolve(); this.here = id; this.flags.set(`${this.now}/${id}`, 0); const wide = this.W > 560; return this.fly({ x: p.x, y: p.y, z: z || (wide ? 3.1 : 2.5) * Math.max(1, this.fit) }); }
-  plant(id) { const k = `${this.now}/${id}`; this.here = id; this.flags.set(k, 0); spring({ from: 0, to: 1, stiffness: 260, damping: 13, onUpdate: v => { this.flags.set(k, v); this.ask(); } }); this.sway(1); }
+  goto(id, z) { const p = this[this.now]?.at[id]; if (!p) return Promise.resolve(); this.here = id; if (!this.flags.has(`${this.now}/${id}`)) this.flags.set(`${this.now}/${id}`, 0); const wide = this.W > 560; return this.fly({ x: p.x, y: p.y, z: z || (wide ? 3.1 : 2.5) * Math.max(1, this.fit) }); }
+  plant(id) { const k = `${this.now}/${id}`; this.here = id; this.flags.set(k, 0); this.dispatchEvent(new CustomEvent('plant', { detail: { sheet: this.now, id } })); spring({ from: 0, to: 1, stiffness: 260, damping: 13, onUpdate: v => { this.flags.set(k, v); this.ask(); } }); this.sway(1); }
   sway(f = 1) { this.swing?.stop(); this.roll.style.setProperty('--tilt', 0); let v0 = 1; this.swing = spring({ from: 0, to: 1, stiffness: 90, damping: 5, onUpdate: v => { v0 = 1 - v; this.roll.style.setProperty('--tilt', (v0 * -3.4 * f * (v0 < 0 ? 1 : v)).toFixed(3)); }, onDone: () => this.roll.style.setProperty('--tilt', 0) }); }
   // roll up, change the sheet, let it down again
   async pull(name, z) {
@@ -51,13 +56,15 @@ export class WallMap extends EventTarget {
 
   draw() {
     const d = this[this.now], { c, W, H, dpr } = this; if (!d) return; const { x, y, z } = this.cam;
-    this.paint.draw(this.now, x, y, z, dpr);
+    const g = this.grain, gw = Math.round(W * dpr * g), gh = Math.round(H * dpr * g); if (this.gl.width !== gw || this.gl.height !== gh) { this.gl.width = gw; this.gl.height = gh; }
+    this.paint.draw(this.now, x, y, z, dpr * g);
     c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H); const X = v => (v - x) * z + W / 2, Y = v => (v - y) * z + H / 2, on = (a, b, m = 60) => a > -m && b > -m && a < W + m && b < H + m;
     // rivers
     c.strokeStyle = 'rgba(52,112,150,.75)'; c.lineCap = c.lineJoin = 'round'; for (const r of d.rivers) { if (!on(X(r[0]), Y(r[1]), 400)) continue; for (let k = 3; k < r.length; k += 3) { c.lineWidth = r[k + 2] * 0.42 * Math.min(2.4, Math.sqrt(z)); c.beginPath(); c.moveTo(X(r[k - 3]), Y(r[k - 2])); c.lineTo(X(r[k]), Y(r[k + 1])); c.stroke(); } }
     this.boxes = []; const tb = this.tagBox(X, Y); if (tb) this.boxes.push([tb.x - tb.w / 2, tb.y - 58, tb.x + tb.w / 2, tb.y + 14]); const fits = (a, b, w, h) => { const q = [a - w / 2, b - h / 2, a + w / 2, b + h / 2]; if (this.boxes.some(o => o[0] < q[2] && o[2] > q[0] && o[1] < q[3] && o[3] > q[1])) return false; this.boxes.push(q); return true; };
     if (this.now === 'maths') this.drawMaths(d, X, Y, on, fits); else this.drawScience(d, X, Y, on, fits);
     this.frame(X, Y);
+    if (this.cursor && document.activeElement === this.top) { const a = X(this.cursor.x), b = Y(this.cursor.y); c.lineWidth = 6; c.strokeStyle = '#fffdf2'; c.beginPath(); c.arc(a, b, 14, 0, 7); c.stroke(); c.lineWidth = 3; c.strokeStyle = INK; c.stroke(); }
   }
   halo(t, a, b, fill = INK, glow = 'rgba(255,252,238,.86)', w = 3.2) { const { c } = this; c.lineJoin = 'round'; c.strokeStyle = glow; c.lineWidth = w; c.strokeText(t, a, b); c.fillStyle = fill; c.fillText(t, a, b); }
   spaced(t, a, b, px, gap) { const { c } = this; if ('letterSpacing' in c) c.letterSpacing = `${gap}px`; this.halo(t, a, b); if ('letterSpacing' in c) c.letterSpacing = '0px'; }
@@ -68,7 +75,7 @@ export class WallMap extends EventTarget {
     const pin = this.here && d.at[this.here]; if (pin) { const a = X(pin.x), b = Y(pin.y); this.boxes.push([a - 16, b - 60, a + 60, b + 12]); }
     if (this.route) this.drawRoute(d, X, Y);
     if (z > 2.1) { // every dot is one published wrong idea
-      const r = Math.min(3.4, 0.55 * z ** 0.75); c.fillStyle = 'rgba(70,28,20,.62)'; for (const p of d.points) { const a = X(p[0]), b = Y(p[1]); if (!on(a, b, 4)) continue; c.beginPath(); c.arc(a, b, r, 0, 7); c.fill(); }
+      const r = Math.min(3.4, 0.55 * z ** 0.75); c.fillStyle = 'rgba(70,28,20,.62)'; c.beginPath(); for (const p of d.points) { const a = X(p[0]), b = Y(p[1]); if (!on(a, b, 4)) continue; c.moveTo(a + r, b); c.arc(a, b, r, 0, 7); } c.fill();
       if (z > 11) { c.font = `400 ${12.5 * k}px Hind`; for (const p of d.points) { const a = X(p[0]), b = Y(p[1]); if (!on(a, b, 0)) continue; const t = p[4].length > 46 ? p[4].slice(0, 44) + '…' : p[4], w = c.measureText(t).width; if (fits(a, b + 12, w + 10, 17)) this.halo(t, a, b + 12, '#40201a'); } }
     }
     if (z < 3.2) { const px = Math.max(11.5, Math.min(20, 13.4 * z * k)); for (const t of [...d.countries].sort((a, b) => b.n - a.n)) { const a = X(t.x), b = Y(t.y); if (!on(a, b)) continue; c.font = `700 ${px * (t.n > 300 ? 1.16 : t.n < 90 ? 0.86 : 1)}px Khand`; const ls = wrap(t.name.toUpperCase(), z < 1.6 ? 14 : 20), w = Math.max(...ls.map(l => c.measureText(l).width)) + ls[0].length * 0.6, lh = px * 0.92; if (!fits(a, b, w + 2, lh * ls.length)) continue; ls.forEach((l, i) => this.spaced(l, a, b + (i - (ls.length - 1) / 2) * lh, px, 0.6)); } }
@@ -110,7 +117,20 @@ export class WallMap extends EventTarget {
     for (const t of ['pointerup', 'pointercancel']) this.top.addEventListener(t, up);
     this.top.addEventListener('wheel', e => { if (!this.open && !e.ctrlKey && !e.metaKey) return; e.preventDefault(); zoom(Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0022)), ...at(e)); }, { passive: false });
     this.top.addEventListener('dblclick', e => { const [a, b] = at(e), c = this.cam; this.fly({ x: c.x + (a - this.W / 2) / c.z, y: c.y + (b - this.H / 2) / c.z, z: c.z * 2.2 }, 500); });
-    this.top.addEventListener('keydown', e => { const k = { ArrowLeft: [-60, 0], ArrowRight: [60, 0], ArrowUp: [0, -60], ArrowDown: [0, 60] }[e.key]; if (k) { e.preventDefault(); this.cam = this.keep({ ...this.cam, x: this.cam.x + k[0] / this.cam.z, y: this.cam.y + k[1] / this.cam.z }); this.ask(); } else if (e.key === '+' || e.key === '=') this.zoomBy(1.5); else if (e.key === '-') this.zoomBy(1 / 1.5); });
+    this.top.addEventListener('keydown', e => { const k = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (k) { e.preventDefault(); this.hop(...k); } else if ((e.key === 'Enter' || e.key === ' ') && this.cursor) { e.preventDefault(); e.stopPropagation(); this.dispatchEvent(new CustomEvent('pick', { detail: { kind: this.now === 'maths' ? 'pin' : 'place', p: this.cursor, at: this.px(this.cursor) } })); } });
+    this.top.addEventListener('blur', () => { this.dispatchEvent(new CustomEvent('hover', { detail: null })); this.ask(); }); this.top.addEventListener('focus', () => this.ask());
+  }
+  // arrow keys step from one idea to the nearest one that way
+  hop(dx, dy) {
+    const d = this[this.now]; if (!d) return; const from = this.cursor || this.cam; let best = null; for (const p of d.pins || d.places) { const x = p.x - from.x, y = p.y - from.y, r = Math.hypot(x, y), k = (x * dx + y * dy) / (r || 1); if (r < 0.5 || k < 0.4) continue; const cost = r * (1 + 2.5 * (1 - k)); if (!best || cost < best.cost) best = { cost, p }; } if (!best && this.cursor) return; this.cursor = best ? best.p : (d.pins || d.places)[0];
+    this.fly({ x: this.cursor.x, y: this.cursor.y, z: Math.max(this.cam.z, this.now === 'maths' ? 2.6 : 1.5) }, 320).then(() => this.dispatchEvent(new CustomEvent('hover', { detail: { p: this.cursor, kind: this.now === 'maths' ? 'pin' : 'place', at: this.px(this.cursor) } })));
+  }
+  // one sheet with every flag and its name, as a picture to keep
+  snapshot(name, W, H, dpr = 1) {
+    const was = { now: this.now, here: this.here, route: this.route, cursor: this.cursor, cam: this.cam, grain: this.grain, W: this.W, H: this.H, dpr: this.dpr, fit: this.fit }; Object.assign(this, { now: name, here: null, route: null, cursor: null, grain: 1, W, H, dpr, fit: Math.max(W / 1280, H / 800), cam: { x: 640, y: 400, z: Math.max(W / 1280, H / 800) } });
+    this.top.width = W * dpr; this.top.height = H * dpr; this.draw(); const { c } = this, taken = [], z = this.cam.z, d = this[name]; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.font = '700 24px Khand'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    for (const [key, v] of this.flags) { if (!key.startsWith(`${name}/`) || !v) continue; const id = key.slice(name.length + 1), p = d.at[id]; if (!p) continue; const text = rules[id]?.name || p.name, w = c.measureText(text).width + 14, x = Math.max(w / 2 + 6, Math.min(W - w / 2 - 6, (p.x - 640) * z + W / 2)), y0 = (p.y - 400) * z + H / 2; for (const dy of [20, -44, 50, -74, 80]) { const y = y0 + dy, q = [x - w / 2, y - 15, x + w / 2, y + 15]; if (taken.some(o => o[0] < q[2] && o[2] > q[0] && o[1] < q[3] && o[3] > q[1])) continue; taken.push(q); c.fillStyle = '#fffdf2'; c.fillRect(q[0], q[1], w, 30); c.fillStyle = RED; c.fillText(text, x, y + 1.5); break; } }
+    const out = document.createElement('canvas'); out.width = W * dpr; out.height = H * dpr; const o = out.getContext('2d'); o.drawImage(this.gl, 0, 0, out.width, out.height); o.drawImage(this.top, 0, 0); Object.assign(this, was); const cam = was.cam; this.size(); this.cam = cam; this.draw(); return out;
   }
   pick([a, b]) {
     const d = this[this.now]; if (!d) return null; let best = null; const near = (p, r, kind) => { const [x, y] = this.px(p), q = Math.hypot(x - a, y - b); if (q < r && (!best || q < best.q)) best = { q, p, kind }; };
