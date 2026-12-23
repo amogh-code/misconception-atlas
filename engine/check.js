@@ -24,7 +24,7 @@ export function reality(p, wrote) {
     }
     case 'percentChange': return { say: p.by.length > 1 ? `The second ${Math.abs(p.by[1])}% is of ${r(num(p.n) * (1 + p.by[0] / 100))}.` : `${Math.abs(p.by[0])}% of ${show(p.n)} is ${r(num(p.n) * Math.abs(p.by[0]) / 100)}.`, pic: { type: 'steps', values: p.by.reduce((a, b) => [...a, a[a.length - 1] * (1 + b / 100)], [num(p.n)]), claim: w } };
     case 'percentBefore': return { say: `${Math.abs(p.p)}% ${p.p < 0 ? 'off' : 'on'} ${show(wrote)} is ${r(w * (1 + p.p / 100))}. Not ${show(p.n)}.`, pic: { type: 'steps', values: [w, w * (1 + p.p / 100)], target: num(p.n) } };
-    case 'ratio': return { say: 'Mix it. The colour changes.', pic: { type: 'paint', a: [p.a, p.b], b: [p.c, w], c: [p.c, t] } };
+    case 'ratio': return { say: `Each batch needs ${p.a} and ${p.b}. ${p.c % p.a ? 'Mix it and look.' : `Make ${p.c / p.a} batches.`}`, pic: { type: 'paint', a: [p.a, p.b], b: [p.c, w], c: [p.c, t] } };
     case 'shareRatio': return { say: `${p.a} parts and ${p.b} parts make ${p.a + p.b} parts.`, pic: { type: 'parts', a: p.a, b: p.b, n: p.n, claim: w } };
     case 'workers': return { say: `More hands. ${w > p.d ? 'Longer?' : 'Count the work.'}`, pic: { type: 'workers', w: p.w, d: p.d, w2: p.w2, claim: w, truth: t } };
     case 'blank': return { say: `${p.a + p.b} on the left. ${w + p.c} on the right.`, pic: { type: 'balance', left: p.a + p.b, right: w + p.c, L: `${p.a} + ${p.b}`, R: `${show(wrote)} + ${p.c}` } };

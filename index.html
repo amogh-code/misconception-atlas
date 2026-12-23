@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Misconception Atlas</title>
+<meta name="description" content="A public map of the wrong ideas students hold. Throw in a wrong answer and watch where it lands.">
+<meta name="theme-color" content="#c6d2bf">
+<meta property="og:title" content="Misconception Atlas">
+<meta property="og:description" content="Throw in a wrong answer and watch where it lands.">
+<meta property="og:image" content="https://amogh-code.github.io/misconception-atlas/img/card.jpg">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/khand-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/kalam-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/atlas.css">
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<main>
+  <section class="room" id="room" aria-label="The map">
+    <div class="desk">
+      <h1 id="say" aria-live="polite">Get this wrong.</h1>
+      <article class="book" data-solid>
+        <nav class="tabs" id="tabs" aria-label="Subjects"></nav>
+        <div class="page" id="page"></div>
+      </article>
+    </div>
+    <div class="hang" id="map" data-sheet="maths">
+      <div class="roll" style="--drop:.02">
+        <div class="rod top" data-solid></div>
+        <div class="cloth"><div class="inner"><canvas class="ground" aria-hidden="true"></canvas><canvas class="names" tabindex="0" role="application" aria-label="Map of wrong ideas. Arrow keys move it, plus and minus zoom."></canvas></div></div>
+        <div class="rod low" data-solid></div>
+        <button class="cord" id="cord" aria-label="Pull down the science map"><span class="string"></span><span class="ring"></span><b>Science</b></button>
+      </div>
+      <div class="plate" id="plate" hidden></div>
+      <div class="zoom"><button data-touch id="in" aria-label="Zoom in">+</button><button data-touch id="out" aria-label="Zoom out">−</button><button data-touch id="full" aria-label="Open the map full screen"><svg viewBox="0 0 20 20"><path d="M3 8V3h5M12 3h5v5M17 12v5h-5M8 17H3v-5"/></svg></button></div>
+    </div>
+  </section>
+
+  <section class="lines" id="lines" aria-label="One idea, many wrong answers">
+    <h2>One idea.<br>Many wrong answers.</h2>
+    <div class="network" id="network"></div>
+  </section>
+
+  <section class="pile" id="pile" aria-label="Thirty papers">
+    <h2 id="pilehead">Thirty papers.</h2>
+    <div class="pilebar"><div id="sums" class="sums"></div><button class="go" id="sort" data-touch>Sort them</button></div>
+    <div class="floor" id="floor"></div>
+    <details class="own"><summary>Use my own class</summary><form id="mine"><label>The question<input id="mq" value="0.3 × 0.2" autocomplete="off" spellcheck="false"></label><label>Their answers<textarea id="ma" rows="2" spellcheck="false">0.6, 0.06, 0.6, 0.5, 0.6, 0.06, 6, 0.6</textarea></label><button class="go" data-touch>Sort them</button><p class="err" id="merr" role="alert"></p></form></details>
+  </section>
+
+  <now-you-know>
+    <p>A wrong answer is usually a right answer to a different question.</p>
+    <p>Teaching alone often misses it: 65 in 100 students thought motion needs a push. After a university course, 44 still did.</p>
+    <p>Ask a friend for half plus a third. Then say what they got wrong before they show you.</p>
+  </now-you-know>
+
+  <section class="small">
+    <details><summary>How it works</summary>
+      <p>The engine is ordinary code. It works through your sum again and again, each time as a different student: one who adds the bottoms, one who never pays back what they borrow, 142 in all, alone and in pairs. The ones who end up at your answer are the suspects. Bayes’ rule ranks them. No language model, no server.</p>
+      <p>The land is made from 8,117 wrong ideas published by Eedi. Similar ideas sit close together. The more ideas crowd into one place, the higher the ground.</p></details>
+    <details><summary>How good is it</summary>
+      <p>It was given 67 wrong answers from a published benchmark. First try, with nothing changed: it named the same idea as the authors on 35. After it was taught the gaps this showed up, 51. On the other 16 it mostly says it does not know.</p>
+      <p>How common each idea is before you answer is a judgement, not a measurement. The science sheet was chosen and written by hand, 75 places, and only shows a number where a study was read.</p></details>
+    <details><summary>Sources</summary><ul id="sources"></ul></details>
+  </section>
+</main>
+<script src="https://amogh-code.github.io/signature.js" defer></script>
+</body>
+</html>

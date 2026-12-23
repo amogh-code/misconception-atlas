@@ -29,7 +29,7 @@ function blur(src, W, H, r) { // three box blurs, close to a Gaussian
   } return a;
 }
 
-export function raise(points, W, H, { seed = 5, near = 9, far = 26, land = 0.42, rain = 220000, gain = 1 }) {
+export function raise(points, W, H, { seed = 5, near = 9, far = 26, land = 0.42, rain = 220000, gain = 1, bend = 1 }) {
   const rand = rng(seed), hits = new Float32Array(W * H);
   for (const p of points) hits[Math.round(p.y) * W + Math.round(p.x)] += p.w || 1;
   const a = blur(hits, W, H, near), b = blur(hits, W, H, far);
@@ -38,13 +38,15 @@ export function raise(points, W, H, { seed = 5, near = 9, far = 26, land = 0.42,
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const i = y * W + x, n = fbm(x / 60, y / 60, seed), m = fbm(x / 19, y / 19, seed + 40), ridge = 1 - Math.abs(2 * fbm(x / 46, y / 46, seed + 80) - 1);
     const d = 0.55 * Math.pow(a[i] / top, 0.62) + 0.6 * Math.pow(b[i] / topB, 0.8), edge = Math.min(x, y, W - 1 - x, H - 1 - y) / 26;
-    h[i] = (d + (n - 0.5) * 0.2 + (m - 0.5) * 0.07 + ridge * ridge * 0.32 * Math.min(1, d * 1.6) * gain) * Math.min(1, Math.max(0, edge));
+    const shore = Math.min(1, 0.5 + d * 6); // open sea stays calm, coasts get ragged
+    h[i] = (d + ((n - 0.5) * 0.22 + (m - 0.5) * 0.08) * shore + ridge * ridge * 0.32 * Math.min(1, d * 1.6) * gain) * Math.min(1, Math.max(0, edge));
   }
   // sea level: the chosen share of the sheet stays dry
   const sorted = Float32Array.from(h).sort(), sea = sorted[Math.floor((1 - land) * sorted.length)];
   for (let i = 0; i < h.length; i++) h[i] -= sea;
   for (const p of points) for (let dy = -5; dy <= 5; dy++) for (let dx = -5; dx <= 5; dx++) { const x = Math.round(p.x) + dx, y = Math.round(p.y) + dy; if (x < 0 || y < 0 || x >= W || y >= H) continue; const k = Math.max(0, 1 - Math.hypot(dx, dy) / 5.5), i = y * W + x; h[i] = Math.max(h[i], 0.03 * k - 0.012 * (1 - k)); }
   erode(h, W, H, rain, rand);
+  if (bend !== 1) { let hi = 0; for (const v of h) hi = Math.max(hi, v); for (let i = 0; i < h.length; i++) if (h[i] > 0) h[i] = Math.max(0.004, hi * (h[i] / hi) ** bend); }
   return h;
 }
 
