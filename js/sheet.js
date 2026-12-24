@@ -27,7 +27,7 @@ export class WallMap extends EventTarget {
     this.fit = Math.max(this.W / 1280, this.H / 800); this.least = Math.min(this.W / 1280, this.H / 800); this.home(); 
   }
   home() { this.cam = this.homeCam(); this.ask(); }
-  homeCam() { const z = this.open ? this.least : this.fit * (this.W < 560 ? 0.86 : 1); return this.keep({ x: 640, y: 400, z }); }
+  homeCam() { const z = this.open ? (this.H > this.W ? this.fit : this.least) : this.fit * (this.W < 560 ? 0.86 : 1); return this.keep({ x: 640, y: 400, z }); }
   keep(c) { const lo = this.open ? this.least : this.fit * (this.W < 560 ? 0.86 : 1), z = Math.max(Math.min(lo, this.homeZ || lo), Math.min(26, c.z)), hx = this.W / 2 / z, hy = this.H / 2 / z, pad = 10; const cl = (v, h, s) => (h * 2 >= s + 2 * pad ? s / 2 : Math.max(h - pad, Math.min(s - h + pad, v))); return { x: cl(c.x, hx, 1280), y: cl(c.y, hy, 800), z }; }
   px(p) { return [(p.x - this.cam.x) * this.cam.z + this.W / 2, (p.y - this.cam.y) * this.cam.z + this.H / 2]; }
   where(p) { const [x, y] = this.px(p), r = this.inner.getBoundingClientRect(); return [r.left + x * (r.width / this.W), r.top + y * (r.height / this.H)]; }
@@ -81,8 +81,8 @@ export class WallMap extends EventTarget {
     if (z < 3.2) { const px = Math.max(11.5, Math.min(20, 13.4 * z * k)); for (const t of [...d.countries].sort((a, b) => b.n - a.n)) { const a = X(t.x), b = Y(t.y); if (!on(a, b)) continue; c.font = `700 ${px * (t.n > 300 ? 1.16 : t.n < 90 ? 0.86 : 1)}px Khand`; const ls = wrap(t.name.toUpperCase(), z < 1.6 ? 14 : 20), w = Math.max(...ls.map(l => c.measureText(l).width)) + ls[0].length * 0.6, lh = px * 0.92; if (!fits(a, b, w + 2, lh * ls.length)) continue; ls.forEach((l, i) => this.spaced(l, a, b + (i - (ls.length - 1) / 2) * lh, px, 0.6)); } }
     if (z > 1.75) { c.font = `600 ${Math.min(17, 9.4 + z * 1.15)}px Hind`; for (const t of [...d.towns].sort((a, b) => b.n - a.n)) { const a = X(t.x), b = Y(t.y); if (!on(a, b)) continue; const s = t.name.length > 34 ? t.name.slice(0, 32) + '…' : t.name, w = c.measureText(s).width; if (fits(a, b, w + 12, 19)) this.halo(s, a, b, '#2b2320'); } }
     c.font = `italic 500 ${Math.max(13, Math.min(26, 19 * z))}px Alegreya`; c.fillStyle = 'rgba(24,74,102,.8)'; for (const [t, x, y] of [['Sea of Right Answers', 560, 60], ['Bay of Slips', 655, 445], ['Gulf of I Forgot', 1210, 330], ['Sea of Guesses', 560, 745], ['The Quiet Water', 75, 700]]) { const b = Y(y), w = c.measureText(t).width, at = X(x), a = z < this.fit + 0.02 ? Math.max(w / 2 + 12, Math.min(this.W - w / 2 - 12, at)) : at; if (on(at, b, 90) && fits(a, b, w, 20)) c.fillText(t, a, b); }
-    for (const [key, v] of this.flags) if (key.startsWith('maths/')) { const p = d.at[key.slice(6)]; if (p) this.flag(X(p.x), Y(p.y), v, key.slice(6) === this.here); } this.tag(X, Y);
     if (z > 1.9) for (const p of d.pins) if (!this.flags.has(`maths/${p.id}`)) { const a = X(p.x), b = Y(p.y); if (on(a, b)) this.stud(a, b); }
+    for (const [key, v] of this.flags) if (key.startsWith('maths/')) { const p = d.at[key.slice(6)]; if (p) this.flag(X(p.x), Y(p.y), v, key.slice(6) === this.here); } this.tag(X, Y);
   }
   drawScience(d, X, Y, on, fits) {
     const { c } = this, z = this.cam.z, k = Math.min(1.2, 0.75 + this.W / 2800); c.textAlign = 'center'; c.textBaseline = 'middle';

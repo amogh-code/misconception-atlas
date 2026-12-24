@@ -6,7 +6,7 @@
 
 A public map of the wrong ideas students hold. Throw in a wrong answer: it names the idea behind it, shows why the numbers object, and seals its guess at your next mistake in an envelope before you make it. Pull the cord and the map changes to science. Every idea you find gets a flag, and you can keep the map as a picture.
 
-[Start page](https://amogh-code.github.io/misconception-atlas/) · [Straight to the map](https://amogh-code.github.io/misconception-atlas/play.html) · [How it works, and what it can't tell you](https://amogh-code.github.io/misconception-atlas/how.html)
+[Home](https://amogh-code.github.io/misconception-atlas/) · [What it does](https://amogh-code.github.io/misconception-atlas/product.html) · [Why it exists, and what it can't do](https://amogh-code.github.io/misconception-atlas/about.html) · [How it's made](https://amogh-code.github.io/misconception-atlas/made.html) · [Straight to the map](https://amogh-code.github.io/misconception-atlas/play.html)
 
 Built by Amogh Sai Krishnan. [All my cool projects](https://amogh-code.github.io/)
 
@@ -56,7 +56,19 @@ The science sheet is 75 ideas written by hand in `data/science.mjs`, each with i
 npm run serve
 ```
 
-Then open http://localhost:8080. There is nothing to build. `index.html` is the start page, `play.html` the map, `how.html` the method and its limits.
+Then open http://localhost:8080. There is nothing to build.
+
+| Page | What it is |
+|---|---|
+| `index.html` | Home |
+| `product.html` | The problem, what you do, what you leave with |
+| `about.html` | Why it exists, our take, what it can't do |
+| `made.html` | The engine as a class of 142, the data, the outside test marked live, what each choice cost |
+| `play.html` | The map |
+
+A link can open one place on the map: `play.html#science`, `#wall`, `#lines`, `#pile`, `#my-sum`, or a sum such as `play.html#52-38=26`.
+
+With Playwright installed, `node test/pages.mjs` tries every control on every page at six sizes, and `node tools/pictures.mjs` plays the map and takes the screenshots again.
 
 On a laptop: number keys throw, Enter goes on, S swaps the map, F fills the screen, M keeps your map, and arrow keys step between ideas once the map has focus.
 

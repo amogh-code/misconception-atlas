@@ -87,12 +87,15 @@ new IntersectionObserver(([e]) => { const here = e.isIntersecting; if (!fine.mat
 book.onput = () => { if (document.documentElement.dataset.ready) document.documentElement.dataset.played = 1; if (!fine.matches && document.documentElement.dataset.played) window.Amogh?.tuck(true); };
 
 // first look
-const notice = $('#notice'), hash = decodeURIComponent(location.hash.slice(1)); let first = null; if (hash && hash !== 'science') try { first = read(hash); } catch { /* an old or broken link just opens the front page */ }
+const notice = $('#notice'), places = { science: 1, wall: 1, lines: 1, pile: 1, 'my-sum': 1 }; let hash = ''; try { hash = decodeURIComponent(location.hash.slice(1)); } catch { /* a link with a stray % opens the front page */ } let first = null; if (hash && !places[hash]) try { first = read(hash); } catch { /* an old or broken link just opens the front page */ }
 book.askSum(first?.answer ? first.problem : book.sumFor('Fractions')); hints();
+if (hash === 'lines' || hash === 'pile') { const jump = () => $(`#${hash}`).scrollIntoView({ behavior: 'instant' }); jump(); document.fonts?.ready.then(jump); }
+// a second link on the same page, such as the way back from a bookmark
+addEventListener('hashchange', () => { if (location.hash && !document.getElementById(location.hash.slice(1))) location.reload(); });
 async function begin() {
   document.documentElement.dataset.began = 1;
   notice.hidden = false; map.root.classList.add('waiting'); $('p', notice).textContent = 'The map is on its way.'; $('#again').hidden = true;
-  try { await map.load(hash === 'science' ? 'science' : 'maths'); notice.hidden = true; map.root.classList.remove('waiting'); if (hash === 'science') await pull('science'); else await map.pull('maths'); document.documentElement.dataset.ready = 1; if (first?.answer) (book.loose = true, book.answer(first.problem, first.answer, page)); map.load(hash === 'science' ? 'maths' : 'science').catch(() => {}); }
+  try { await map.load(hash === 'science' ? 'science' : 'maths'); notice.hidden = true; map.root.classList.remove('waiting'); if (hash === 'science') await pull('science'); else await map.pull('maths'); if (hash === 'wall') toggle(true); if (hash === 'my-sum') $('.pen', page)?.click(); document.documentElement.dataset.ready = 1; if (first?.answer) (book.loose = true, book.answer(first.problem, first.answer, page)); map.load(hash === 'science' ? 'maths' : 'science').catch(() => {}); }
   catch { notice.hidden = false; $('p', notice).textContent = 'The map didn’t arrive. The notebook still works.'; $('#again').hidden = false; document.documentElement.dataset.ready = 1; }
 }
 $('#again').onclick = begin; begin();

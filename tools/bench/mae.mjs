@@ -86,7 +86,7 @@ export function score() {
   });
   return { rows, hits: rows.filter(r => r.hit).length, named: rows.filter(r => !/^(none|unread|RIGHT)/.test(r.top)).length, of: rows.length };
 }
-if (process.argv[1] === new URL(import.meta.url).pathname) {
+if (globalThis.process?.argv?.[1] === new URL(import.meta.url).pathname) {
   const s = score();
   for (const r of s.rows) console.log(r.hit ? 'yes' : ' no', r.id.padEnd(9), r.text.padEnd(28), r.top, r.hit ? '' : `(want ${r.gold.join(' or ')})`);
   console.log(`\nNamed the same idea on ${s.hits} of ${s.of}. Named some idea on ${s.named}.`);

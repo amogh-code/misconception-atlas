@@ -7,8 +7,8 @@
 <title>Misconception Atlas: a map of wrong ideas</title>
 <meta name="description" content="A misconception is a wrong idea that feels right. This is a map of them. Get a sum wrong and see which idea you landed on.">
 <meta name="theme-color" content="#c6d2bf">
-<meta property="og:title" content="Misconception Atlas">
-<meta property="og:description" content="A misconception is a wrong idea that feels right. This is a map of them.">
+<meta property="og:title" content="Misconception Atlas: a map of wrong ideas">
+<meta property="og:description" content="A misconception is a wrong idea that feels right. This is a map of them. Get a sum wrong and see which idea you landed on.">
 <meta property="og:image" content="https://amogh-code.github.io/misconception-atlas/img/card.jpg">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
@@ -18,9 +18,17 @@
 <link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/atlas.css">
 <link rel="stylesheet" href="css/start.css">
+<link rel="stylesheet" href="css/pages.css">
 <script type="module" src="js/start.js"></script>
 </head>
-<body class="start">
+<body class="start home">
+<nav class="rail" aria-label="Pages"><ul>
+  <li><a href="./" aria-current="page"><i></i><span>Home</span></a></li>
+  <li><a href="product.html"><i></i><span>Product</span></a></li>
+  <li><a href="about.html"><i></i><span>About</span></a></li>
+  <li><a href="made.html"><i></i><span>How it’s made</span></a></li>
+  <li class="rgo"><a href="play.html"><span>Start</span></a></li>
+</ul></nav>
 <main>
   <header class="hero">
     <div class="lead">
@@ -44,11 +52,6 @@
     <div class="guess" id="guess"></div>
   </section>
 
-  <section class="take" id="take">
-    <div class="paper" aria-hidden="true"><svg id="cross" viewBox="0 0 220 190"></svg></div>
-    <div><small>Our take</small><h2>A cross says you’re wrong. Your answer says why.</h2><p>Marking stops at the cross. We start with the answer.</p></div>
-  </section>
-
   <section class="do">
     <h2>What you do</h2>
     <div class="steps" id="steps">
@@ -59,19 +62,11 @@
     <div class="dots" id="dots" aria-hidden="true"><i></i><i></i><i></i></div>
   </section>
 
-  <section class="get">
-    <img src="start/kept.webp" width="1100" height="943" loading="lazy" alt="A map of wrong ideas with eight red flags on it, each with a name such as Tops and Bottoms.">
-    <div><h2>You leave with your own map.</h2><p>A flag for every wrong idea you found.</p></div>
-  </section>
-
-  <section class="trust">
-    <h2>How far to trust it</h2>
-    <div class="nums">
-      <div><b>35<small> of 67</small></b><em>Checked</em><p>published wrong answers read correctly at the first try. 51 once it had learned from that test.</p></div>
-      <div class="no"><b>0</b><em>Not checked</em><p>real students have used it. Nobody has tested whether it helps you learn.</p></div>
-    </div>
-    <a class="more" href="how.html">How it works, and what it can’t tell you</a>
-  </section>
+  <nav class="doors" aria-label="More about it">
+    <a href="product.html"><span class="d1"><img src="start/kept.webp" width="1100" height="943" loading="lazy" alt=""></span><b>You leave with your own map</b></a>
+    <a href="about.html"><span class="d2"><svg id="cross" viewBox="0 0 220 190" aria-hidden="true"></svg></span><b>A cross says you’re wrong. Your answer says why</b></a>
+    <a href="made.html"><span class="d3"><canvas id="few" aria-hidden="true"></canvas></span><b>Meet the class that finds your idea</b></a>
+  </nav>
 
   <section class="last">
     <h2>What were you thinking?</h2>
@@ -79,7 +74,7 @@
   </section>
 </main>
 <div class="thumb"><a class="go big" href="play.html" data-touch>Start</a></div>
-<noscript><p class="nojs">The map needs JavaScript to work. <a href="how.html">How it works</a> does not.</p></noscript>
+<noscript><p class="nojs">The map needs JavaScript to work.</p></noscript>
 <script src="https://amogh-code.github.io/signature.js" defer></script>
 </body>
 </html>

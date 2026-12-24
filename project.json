@@ -23,7 +23,9 @@
     "Given 67 wrong answers from a published benchmark, it named the same idea as the authors on 35 at the first try, and on 51 after it was taught the gaps that test showed up.",
     "The land is made from 8,117 wrong ideas published by Eedi. Similar ideas sit close together, and crowded places rise into hills. Rain was then run over it to cut the rivers.",
     "The land is worked out once and then only looked up, which made each frame about four times quicker to draw, measured without a graphics card. If a device still falls behind, the ground is painted coarser while it moves and sharp again when it stops.",
-    "No language model and no server. What you type stays in your browser."
+    "No language model and no server. What you type stays in your browser.",
+    "The site has five parts: a start page, a page on what it does, a page on why it exists, a page on how it is made, and the map itself. The pictures of the map are photographs of it running, taken by a script.",
+    "The page on how it is made runs the real engine. A class of 142 made-up pupils answers a sum, and the 67-answer test is marked in front of you on your own device."
   ],
   "stack": [
     {
@@ -100,8 +102,8 @@
       "text": "One idea, many wrong answers"
     },
     {
-      "src": "https://amogh-code.github.io/misconception-atlas/pictures/papers.jpg",
-      "text": "Thirty papers, three ideas"
+      "src": "https://amogh-code.github.io/misconception-atlas/pictures/class.jpg",
+      "text": "142 made-up pupils, one wrong idea each"
     },
     {
       "src": "https://amogh-code.github.io/misconception-atlas/pictures/kept.jpg",

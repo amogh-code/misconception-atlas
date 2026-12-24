@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>How it’s made: Misconception Atlas</title>
+<meta name="description" content="142 made-up pupils, each with one wrong idea. How Misconception Atlas finds the idea behind an answer, what it was built from, and how well it does.">
+<meta name="theme-color" content="#c6d2bf">
+<meta property="og:title" content="How it’s made: Misconception Atlas">
+<meta property="og:description" content="142 made-up pupils, each with one wrong idea. How Misconception Atlas finds the idea behind an answer, what it was built from, and how well it does.">
+<meta property="og:image" content="https://amogh-code.github.io/misconception-atlas/img/card.jpg">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/khand-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/kalam-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/atlas.css">
+<link rel="stylesheet" href="css/start.css">
+<link rel="stylesheet" href="css/pages.css">
+<script type="module" src="js/made.js"></script>
+</head>
+<body class="start made">
+<nav class="rail" aria-label="Pages"><ul>
+  <li><a href="./"><i></i><span>Home</span></a></li>
+  <li><a href="product.html"><i></i><span>Product</span></a></li>
+  <li><a href="about.html"><i></i><span>About</span></a></li>
+  <li><a href="made.html" aria-current="page"><i></i><span>How it’s made</span></a></li>
+  <li class="rgo"><a href="play.html"><span>Start</span></a></li>
+</ul></nav>
+<main>
+  <header class="class">
+    <a class="brand" href="./">Misconception Atlas</a>
+    <h1>142 <span>made-up</span> pupils. One wrong idea each.</h1>
+    <div class="askrow"><div><b>Ask the class</b><div class="chips" id="asks"></div></div><div class="verdict" id="verdict" aria-live="polite"></div></div>
+    <div class="seats"><canvas id="class" tabindex="0" role="application" aria-label="A class of 142 made-up pupils holding up their answers. Arrow keys move from pupil to pupil."></canvas><div class="bubble" id="bubble" role="status" hidden></div></div>
+  </header>
+
+  <section class="route">
+    <h2>From your answer to a flag</h2>
+    <ol id="route">
+      <li><b>You write it</b><div class="v"><span class="hand">52 − 38 = 24</span></div><p>Sums and equations. It can’t read stories or drawings.</p></li>
+      <li><b>142 pupils work it</b><div class="v"><span class="few"><canvas id="tiny" aria-hidden="true"></canvas></span></div><p>Alone, then in pairs. Exact fractions, no rounding.</p></li>
+      <li><b>The likeliest wins</b><div class="v"><span class="odds" id="odds"></span></div><p>Bayes’ rule: how common the idea is, times how well it fits.</p></li>
+      <li><b>The map flies there</b><div class="v"><img src="start/strip.webp" width="480" height="300" loading="lazy" alt=""></div><p>Drawn by your graphics chip, with WebGL 2.</p></li>
+      <li><b>The numbers object</b><div class="v"><span class="proof" id="proof"></span></div><p>A picture made from your own sum.</p></li>
+    </ol>
+    <p class="plainly">Plain JavaScript in your browser. No libraries, no server, no language model.</p>
+  </section>
+
+  <section class="land">
+    <div class="tell"><h2>8,117 wrong ideas became land</h2><p>Each dot is one idea, named by Eedi. Alike ones stand together. Crowds rise into hills, and rain cuts the rivers.</p><p class="cue">Pull the rod down.</p></div>
+    <div class="pull" id="pull"><img class="under" src="start/dots.webp" width="900" height="563" loading="lazy" alt="Thousands of dots, gathered in clusters"><div class="notes" id="notes"></div><div class="over"><picture><source media="(max-width:899px)" srcset="start/map-p.webp"><img src="start/map.webp" width="1600" height="1000" fetchpriority="low" alt="The same clusters as hills on a map"></picture></div><div class="rod top"></div><button class="rod grab" id="grab" role="slider" aria-label="Pull the map down over the dots" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-orientation="vertical"><span></span></button></div>
+  </section>
+
+  <section class="exam">
+    <h2>We gave it a test we didn’t write</h2>
+    <div class="score"><p class="tally"><b id="got">?</b> of 67</p><div><p id="examsay">67 wrong answers from a published study. It has to name the idea the researchers named.</p><button class="go" id="run" data-touch>Mark it now</button></div></div>
+    <div class="marks" id="marks"></div>
+    <p class="keyrow" id="keyrow" hidden><span><i style="background:#1f7a4b"></i>Same idea as the researchers</span><span><i style="background:#d9a441"></i>A different idea</span><span><i style="box-shadow:inset 0 0 0 2.5px rgba(23,38,58,.4)"></i>No name</span></p>
+    <p class="fair"><b>35</b> The first time it sat this test. Then we taught it what it had missed, so trust the 35.</p>
+  </section>
+
+  <section class="cost">
+    <h2>What we chose, and what it cost</h2>
+    <div class="ledger">
+      <div class="lhead"><b>We chose</b><b>It cost</b></div>
+      <div><p>Ideas written by hand, so every answer can be explained</p><p>Only 142 of them, and each new one takes work</p></div>
+      <div><p>“Uncharted” instead of a wild guess</p><p id="none">14 of the 67 test answers got no name</p></div>
+      <div><p>Land worked out once, long before you came</p><p id="weight">0.8 MB to fetch, and a new idea means a new map</p></div>
+      <div><p>Nothing leaves your browser</p><p>We never learn which mistakes are common</p></div>
+      <div><p>How common each idea is: our judgement</p><p>No study backs those odds</p></div>
+    </div>
+  </section>
+
+  <section class="from">
+    <h2>What it’s built from</h2>
+    <details><summary>Data, studies and letters</summary><ul class="src2" id="sources"></ul></details>
+    <p><a href="https://github.com/amogh-code/misconception-atlas">All the code is open.</a> The 9 checks on the engine and the 67-question test run with one command.</p>
+  </section>
+
+  <section class="last">
+    <h2>Which one is yours?</h2>
+    <a class="go big" href="play.html" data-touch>Start</a>
+  </section>
+</main>
+<div class="thumb"><a class="go big" href="play.html" data-touch>Start</a></div>
+<noscript><p class="nojs">The pictures on this page need JavaScript.</p></noscript>
+<script src="https://amogh-code.github.io/signature.js" defer></script>
+</body>
+</html>
