@@ -1,6 +1,9 @@
 {
   "title": "Misconception Atlas",
-  "words": "Misconception atlas",
+  "words": "Wrong ideas",
+  "line": "Get a sum wrong and see which wrong idea sent you there.",
+  "section": "learn",
+  "wow": 2,
   "what": [
     "Get a sum wrong and watch where your answer lands on a map of wrong ideas.",
     "It names the idea behind the mistake, then writes down your next wrong answer before you give it.",
